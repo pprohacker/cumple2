@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feliz cumple, mi amor 💖</title>
+<style>
+  :root{--rosa:#ff4d8d;--rosa2:#ff9ec4;--crema:#fff4f8;--oscuro:#3b1230}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{font-family:"Segoe UI",system-ui,sans-serif;color:var(--oscuro);
+    background:linear-gradient(160deg,#ffd6e7,#ffb3d1 45%,#d9b3ff);background-attachment:fixed;overflow-x:hidden}
+  #hearts{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+  .fl{position:absolute;bottom:-40px;animation:up linear forwards;opacity:.85}
+  @keyframes up{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+  section{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:36px 20px;text-align:center}
+  h1{font-family:Georgia,serif;font-size:clamp(2rem,8vw,3.2rem);color:#c2185b;line-height:1.1}
+  h2{font-family:Georgia,serif;color:#c2185b;margin-bottom:14px;font-size:1.6rem}
+  p.sub{margin-top:10px;font-size:1.1rem}
+  .btn{margin-top:18px;border:0;border-radius:999px;padding:14px 28px;font-size:1.05rem;font-weight:700;
+    color:#fff;background:linear-gradient(135deg,var(--rosa),#ff7aa8);cursor:pointer;
+    box-shadow:0 6px 18px rgba(255,77,141,.45);transition:transform .15s}
+  .btn:hover{transform:scale(1.07)}.btn:active{transform:scale(.95)}
+  /* intro */
+  #intro{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#ff7aa8,#c2185b);color:#fff;text-align:center;padding:20px;transition:opacity .8s,visibility .8s}
+  #intro.off{opacity:0;visibility:hidden}
+  #intro .gift{font-size:6rem;cursor:pointer;animation:lat 1.2s infinite}
+  @keyframes lat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+  /* foto */
+  .foto{width:min(280px,72vw);aspect-ratio:3/4;margin:24px auto 0;border-radius:24px;overflow:hidden;border:6px solid #fff;
+    box-shadow:0 14px 40px rgba(194,24,91,.45);transform:rotate(-3deg);cursor:pointer;transition:transform .4s}
+  .foto:hover{transform:rotate(3deg) scale(1.05)}
+  .foto img{width:100%;height:100%;object-fit:cover;display:block}
+  .edad{font-size:4.5rem;font-weight:900;color:#fff;text-shadow:0 4px 14px #c2185b;margin-top:10px}
+  /* tarjetas */
+  .card{background:rgba(255,255,255,.8);backdrop-filter:blur(6px);border-radius:24px;padding:24px;margin-top:10px;
+    box-shadow:0 8px 28px rgba(194,24,91,.2)}
+  /* medidor */
+  input[type=range]{width:100%;margin:18px 0 6px;accent-color:var(--rosa);height:8px}
+  #pct{font-size:3rem;font-weight:900;color:var(--rosa)}
+  #msg{min-height:3.2em;font-size:1.1rem;margin-top:6px}
+  /* razones */
+  .razon{background:#fff;border-radius:16px;padding:14px;margin-top:12px;font-size:1.05rem;
+    box-shadow:0 4px 12px rgba(0,0,0,.08);animation:pop .4s}
+  @keyframes pop{from{transform:scale(.6);opacity:0}}
+  /* pastel */
+  .cake{font-size:5rem;user-select:none;cursor:pointer}
+  .vela{font-size:3rem;cursor:pointer;display:inline-block;transition:opacity .4s,transform .4s}
+  .vela.out{opacity:.25;transform:scale(.8);filter:grayscale(1)}
+  /* pregunta */
+  #si{font-size:1.2rem}
+  #no{position:relative}
+  #final{display:none;font-size:1.3rem;margin-top:16px;line-height:1.5}
+  canvas{position:fixed;inset:0;pointer-events:none;z-index:60}
+  footer{padding:30px 0 50px;font-size:.95rem;color:#7a2455}
+</style>
+</head>
+<body>
+<div id="hearts"></div>
+<canvas id="conf"></canvas>
+
+<div id="intro">
+  <div class="gift" id="gift">🎁</div>
+  <h1 style="color:#fff;margin-top:20px">Tengo algo para ti…</h1>
+  <p class="sub">Toca el regalo 💝</p>
+</div>
+
+<section>
+  <h1>¡Feliz cumpleaños,<br><span id="nom">mi amor</span>! 🎂</h1>
+  <p class="sub">8 de diciembre · hoy es tu día ✨</p>
+  <div class="foto" id="foto"><img src="pieri.jpeg" alt="Tú, mi persona favorita"></div>
+  <div class="edad">21 💖</div>
+  <p class="sub">Toca tu foto para llenarlo todo de amor</p>
+</section>
+
+<section>
+  <div class="card">
+    <h2>¿Cuánto te amo? 💘</h2>
+    <p>Mueve la barrita y descúbrelo</p>
+    <input type="range" id="slider" min="0" max="100" value="0">
+    <div id="pct">0%</div>
+    <div id="msg">Mueve la barrita…</div>
+  </div>
+</section>
+
+<section>
+  <div class="card">
+    <h2>Razones por las que te amo 💌</h2>
+    <button class="btn" id="razBtn">Descubre una razón</button>
+    <div id="razones"></div>
+  </div>
+</section>
+
+<section>
+  <div class="card">
+    <h2>Pide un deseo 🕯️</h2>
+    <div class="cake">🎂</div>
+    <div id="velas"></div>
+    <p id="velaTxt" style="margin-top:8px">Toca las velitas para apagarlas</p>
+  </div>
+</section>
+
+<section>
+  <div class="card">
+    <h2>Una última pregunta… 🥺</h2>
+    <p style="font-size:1.2rem">¿Me dejas amarte toda la vida?</p>
+    <button class="btn" id="si">Sí 💖</button>
+    <button class="btn" id="no" style="background:#999;box-shadow:none">No 💔</button>
+    <div id="final">
+      Eres lo mejor que me ha pasado. 🌹<br>
+      Cumples 21 y yo cada día te amo más.<br>
+      <b>Te amo con todo mi corazón. Feliz cumpleaños, mi vida. 💕</b>
+    </div>
+  </div>
+  <footer>Hecho con amor, solo para ti 💗</footer>
+</section>
+
+<script>
+/* Cambia aquí el nombre si quieres (déjalo vacío para "mi amor") */
+const NOMBRE = "";
+if (NOMBRE) document.getElementById("nom").textContent = NOMBRE;
+
+const $ = id => document.getElementById(id);
+
+/* corazones flotantes */
+const emojis = ["💖","💗","💕","💘","🌸","✨","💝"];
+function corazon(x, y){
+  const h = document.createElement("div");
+  h.className = "fl";
+  h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+  h.style.left = (x ?? Math.random()*100) + (x==null?"%":"px");
+  if (y != null){ h.style.bottom = "auto"; h.style.top = y+"px"; }
+  h.style.fontSize = (16+Math.random()*28)+"px";
+  h.style.animationDuration = (4+Math.random()*4)+"s";
+  $("hearts").appendChild(h);
+  setTimeout(()=>h.remove(), 8500);
+}
+setInterval(()=>corazon(), 450);
+
+/* confeti */
+const cv = $("conf"), cx = cv.getContext("2d");
+function ajusta(){cv.width = innerWidth; cv.height = innerHeight}
+ajusta(); addEventListener("resize", ajusta);
+let piezas = [], corriendo = false;
+function confeti(n=160){
+  const cols = ["#ff4d8d","#ffd166","#7ae7c7","#a78bfa","#fff","#ff9ec4"];
+  for(let i=0;i<n;i++) piezas.push({x:Math.random()*cv.width,y:-20-Math.random()*200,
+    vx:(Math.random()-.5)*4,vy:2+Math.random()*4,s:5+Math.random()*7,r:Math.random()*6,
+    vr:(Math.random()-.5)*.3,c:cols[Math.floor(Math.random()*cols.length)]});
+  if(!corriendo){corriendo=true; requestAnimationFrame(loop)}
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  piezas.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);
+    cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});
+  piezas = piezas.filter(p=>p.y<cv.height+20);
+  if(piezas.length) requestAnimationFrame(loop); else {corriendo=false;cx.clearRect(0,0,cv.width,cv.height)}
+}
+
+/* intro */
+$("gift").onclick = () => { $("intro").classList.add("off"); confeti(220); for(let i=0;i<15;i++) setTimeout(()=>corazon(),i*80) };
+
+/* foto */
+$("foto").onclick = e => { for(let i=0;i<14;i++) setTimeout(()=>corazon(e.clientX+(Math.random()-.5)*80, e.clientY),i*40); confeti(60) };
+
+/* medidor de amor */
+const frases = [
+  [0,"Mueve la barrita…"],
+  [20,"Te amo un poquito… 🤏"],
+  [45,"Te amo bastante 🥰"],
+  [70,"Te amo muchísimo 😍"],
+  [95,"Te amo con todo mi ser 💞"],
+  [100,"¡Se me desborda el corazón! ♾️"]
+];
+$("slider").oninput = e => {
+  const v = +e.target.value;
+  let pct = v < 100 ? v+"%" : "∞ %";
+  if (v === 100) pct = "1000000%";
+  $("pct").textContent = pct;
+  $("pct").style.transform = `scale(${1+v/150})`;
+  let m = frases[0][1]; frases.forEach(f=>{ if(v>=f[0]) m=f[1] });
+  $("msg").textContent = m;
+  if (v===100){ confeti(120); $("msg").textContent = "¡No hay número que alcance para medir cuánto te amo! ♾️💖" }
+  else if (v%10===0) corazon();
+};
+
+/* razones */
+const razones = [
+  "Por tu sonrisa, que me ilumina hasta los días grises ☀️",
+  "Por cómo me haces reír cuando más lo necesito 😂",
+  "Por ser tan linda por dentro y por fuera 🌸",
+  "Porque contigo todo es más bonito 💫",
+  "Por tu forma de abrazarme, mi lugar favorito 🤗",
+  "Por esos ojitos que me derriten 🥹",
+  "Porque eres mi persona favorita en el mundo 🌎",
+  "Por ser tú, simplemente tú 💖"
+];
+let ri = 0;
+$("razBtn").onclick = () => {
+  const d = document.createElement("div");
+  d.className = "razon"; d.textContent = razones[ri % razones.length];
+  $("razones").prepend(d); ri++;
+  if (ri >= razones.length) $("razBtn").textContent = "Y mil razones más… 💗";
+  corazon();
+};
+
+/* velas */
+let apagadas = 0; const NV = 3;
+for(let i=0;i<NV;i++){
+  const v = document.createElement("span");
+  v.className = "vela"; v.textContent = "🕯️";
+  v.onclick = () => {
+    if(v.classList.contains("out")) return;
+    v.classList.add("out"); apagadas++;
+    if(apagadas===NV){
+      $("velaTxt").innerHTML = "<b>¡Deseo concedido! 🎉 Que se cumplan todos tus sueños, mi amor.</b>";
+      confeti(200);
+    }
+  };
+  $("velas").appendChild(v);
+}
+
+/* pregunta final */
+const no = $("no");
+function huir(){
+  const x = (Math.random()-.5)*220, y = (Math.random()-.5)*120;
+  no.style.transform = `translate(${x}px,${y}px)`;
+  const s = $("si"); s.style.fontSize = (parseFloat(getComputedStyle(s).fontSize)+3)+"px";
+}
+no.addEventListener("mouseover", huir);
+no.addEventListener("touchstart", e=>{e.preventDefault();huir()});
+no.onclick = huir;
+$("si").onclick = () => {
+  $("final").style.display = "block";
+  no.style.display = "none";
+  confeti(300);
+  for(let i=0;i<40;i++) setTimeout(()=>corazon(),i*60);
+};
+</script>
+</body>
+</html>
